@@ -59,6 +59,8 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
   .collection img{object-fit:contain;object-position:center;background:#efddb0;aspect-ratio:602/850}
   .pick-cover{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:#fde1d8;color:#3e5138;container-type:inline-size}
   .pick-cover strong{font:italic 950 20cqw/1 system-ui,sans-serif;transform:rotate(-7deg);letter-spacing:-.06em;text-shadow:.025em .04em #ffcc54}
+  .pick-cover img{position:absolute;inset:0;height:100%;z-index:1;object-position:center 62%}
+  .pick-cover img[hidden]{display:none}
   .pick-cover:before,.pick-cover:after{content:"✳";position:absolute;font:800 17cqw/1 system-ui;color:#e66e53;top:5%;left:8%;transform:rotate(-16deg)}
   .pick-cover:after{top:auto;left:auto;right:9%;bottom:7%;font-size:12cqw;transform:rotate(16deg)}
   @media(min-width:851px){
@@ -93,7 +95,7 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
   .work-pages a:focus-visible{outline-offset:-4px}
   .work-pages a+a{margin-top:12px}
   #work-view.embed{width:min(740px,96%)}
-  .work-pages iframe{display:block;width:100%;height:min(67vh,545px);border:0;background:white}
+  .work-pages iframe{display:block;width:100%;aspect-ratio:404/316;max-height:68vh;border:0;background:white}
   @media(max-width:680px){
     .work-bar{gap:8px;padding:8px 10px}
     .work-bar a{font-size:14px}
@@ -176,9 +178,11 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
     </a>
     <a class="column-card work" href="https://www.behance.net/gallery/257453017/PICK-ME" data-work="pick-me"
        data-embed="https://www.behance.net/embed/project/257453017?ilo0=1">
-      <div class="pick-cover" aria-hidden="true"><strong>PICK ME</strong></div>
+      <div class="pick-cover" aria-hidden="true"><strong>PICK ME</strong>
+        <img src="https://mir-s3-cdn-cf.behance.net/projects/max_808_webp/69d6c6257453017.Y3JvcCwzNTA4LDI3NDMsMCw1MjA.png" alt="" width="808" height="632" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" onerror="this.hidden=true">
+      </div>
       <div class="column-meta">插畫設計</div>
-      <h3>PICK ME<span aria-hidden="true">→</span></h3>
+      <h3>社團 PICK ME！<span aria-hidden="true">→</span></h3>
     </a>
     <a class="column-card work" href="https://www.behance.net/gallery/258845431/WU-No-Limit?platform=direct" data-work="wu"
        data-pages="wu-1 wu-2 wu-3">
