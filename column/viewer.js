@@ -9,13 +9,16 @@
     <button type="button" aria-label="上一張">←</button>
     <span aria-live="polite"></span>
     <button type="button" aria-label="下一張">→</button>
-    <a target="_blank" rel="noopener noreferrer">開啟原圖 ↗</a>
+    <a target="_blank" rel="noopener noreferrer"></a>
     <button type="button" autofocus>關閉</button>
   </div><div class="viewer-content"><img alt=""></div>`;
   const [prev,next,close] = dialog.querySelectorAll('button');
   const image = dialog.querySelector('img');
   const area = image.parentElement;
-  const original = dialog.querySelector('a');
+  const sourceLink = dialog.querySelector('a');
+  const project = links[0].closest('[data-behance]')?.dataset.behance;
+  const behance = project?.startsWith('https://www.behance.net/gallery/') ? project : '';
+  sourceLink.textContent = behance ? '從 Behance 查看 ↗' : '開啟原圖 ↗';
   const counter = dialog.querySelector('span');
   let idx = 0, origin;
   // Opt in to a visible, keyboard-accessible zoom control on portfolio pages.
@@ -25,13 +28,14 @@
     zoom.type = 'button';
     zoom.textContent = '放大';
     zoom.onclick = () => toggleZoom(.5, .5);
-    original.before(zoom);
+    sourceLink.before(zoom);
   }
   function show(index) {
     idx=(index+links.length)%links.length;
     const a=links[idx];
     image.alt=a.querySelector('img').alt;
-    image.src=original.href=a.href;
+    image.src=a.href;
+    sourceLink.href=behance || a.href;
     counter.textContent=(idx+1)+' / '+links.length;
     area.classList.remove('zoomed');
     if (zoom) zoom.textContent='放大';
