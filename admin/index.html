@@ -8,11 +8,34 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>專欄管理｜林鈺晴</title>
   <link rel="icon" href="../favicon.png">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <link rel="stylesheet" href="../column/typography.css">
-  <script type="module" src="editor.js?v=4"></script>
+  <script type="module" src="access.js?v=5"></script>
 </head>
 <body>
+  <main id="gate">
+    <a class="home" href="../">← 回首頁</a>
+    <section class="content" aria-labelledby="loginTitle">
+      <img src="../favicon.png" alt="" width="42" height="42">
+      <h1 id="loginTitle">專欄管理</h1>
+      <p>僅限網站擁有者登入。</p>
+      <label for="key">GitHub 授權碼</label>
+      <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-describedby="signinInfo">
+      <button id="enter" type="button" class="primary" disabled>登入後台</button>
+      <div id="problem" role="status" aria-live="polite"></div>
+      <small id="signinInfo">授權碼只用於這個分頁，重新整理或登出後需重新登入。</small>
+      <details><summary>如何取得授權碼？</summary>
+        <ol>
+          <li>登入 GitHub，<a href="https://github.com/settings/personal-access-tokens/new?name=Ching+Column&amp;target_name=key04604-eng&amp;contents=write&amp;expires_in=7" target="_blank" rel="noopener noreferrer">建立短效 Fine-grained token ↗</a>。</li>
+          <li>在 Repository access 選 Only select repositories，只選 <b>key04604-ing</b>。</li>
+          <li>確認 Contents 為 Read and write，保留必要的 Metadata 讀取權。這會授予整個儲存庫的內容寫入權。</li>
+          <li>按 Generate token，將授權碼貼到上方。請勿分享或貼在文章中。</li>
+        </ol>
+      </details>
+      <noscript>請開啟 JavaScript 後再登入。</noscript>
+    </section>
+  </main>
+  <template id="workspace">
   <aside id="side">
     <header><img width="34" height="34" src="../favicon.png" alt="">林鈺晴 <button class="mobile" id="closeSide" aria-label="關閉文章清單">×</button></header>
     <button class="primary" id="create" disabled><span aria-hidden="true">＋</span> 新增文章</button>
@@ -20,7 +43,7 @@
       <h2>本機草稿 <span id="count"></span></h2><div id="drafts"></div>
       <h2>已發布 <span id="total"></span></h2><div id="posts"></div>
     </div>
-    <footer><button id="importBtn">匯入草稿</button><a href="../#column" target="_blank" rel="noopener">前往專欄 ↗</a></footer>
+    <footer><button id="importBtn">匯入草稿</button><a href="../#column" target="_blank" rel="noopener">前往專欄 ↗</a><button id="logout">登出</button></footer>
   </aside>
   <button id="shade" hidden aria-label="關閉選單"></button>
   <main>
@@ -101,20 +124,11 @@
     <div class="content">
       <h3 id="confirmTitle"></h3><small id="address"></small>
       <p>文章及使用中的圖片會寫入公開的 GitHub 儲存庫，並更新首頁專欄。請確認內容適合公開，包含圖片中可辨識的資訊。</p>
-      <details><summary>第一次發布？設定 GitHub 授權</summary>
-        <ol>
-          <li>登入 GitHub，<a href="https://github.com/settings/personal-access-tokens/new?name=Ching+Column&amp;target_name=key04604-eng&amp;contents=write&amp;expires_in=7" target="_blank" rel="noopener noreferrer">建立短效 Fine-grained token ↗</a>。</li>
-          <li>在 Repository access 選 Only select repositories，只選 <b>key04604-ing</b>。</li>
-          <li>確認 Contents 為 Read and write，保留必要的 Metadata 讀取權。這會授予整個儲存庫的內容寫入權。</li>
-          <li>按 Generate token，將授權碼貼到下方。請勿分享或貼在文章中。</li>
-        </ol>
-      </details>
-      <label>GitHub 授權碼<input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
-      <small>授權碼僅用於這次向 GitHub API 送出的請求，後台不會儲存。請勿輸入帳號密碼。</small>
       <p id="feedback" role="status"></p>
       <button class="primary" id="send">確認公開發布</button>
     </div>
   </dialog>
   <dialog id="message"><header><strong id="subject"></strong><button data-close>×</button></header><div class="content"><p id="explain"></p><a id="visit" target="_blank" rel="noopener"></a><button id="ok" class="primary">確定</button></div></dialog>
+  </template>
 </body>
 </html>

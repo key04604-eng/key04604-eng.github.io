@@ -1,5 +1,13 @@
 import {assets,articleHTML,homeHTML,validate} from './model.js?v=3';
 const api='https://api.github.com/repos/key04604-eng/key04604-ing/';
+const ownerId=329795935,repositoryId=1372443023;
+export async function verifyOwner(request){
+  const user=await request('@me');
+  if(user.id!==ownerId)throw Error('此 GitHub 帳號無法使用這個後台。');
+  const repo=await request('@repo');
+  if(repo.id!==repositoryId || repo.owner?.id!==user.id || !repo.permissions?.push)
+    throw Error('無法確認網站管理權限，請檢查授權範圍。');
+}
 const conflict='網站上的文章已變更。已保留本機草稿，請先備份並重新載入最新版本。';
 const errors={
   401:'授權碼無效或已過期，請重新建立 GitHub 授權碼。',
@@ -10,7 +18,8 @@ const errors={
 export function client(token) {
   if(!/^github_pat_[a-zA-Z0-9_]+$/.test(token)) throw Error('請使用開頭為 github_pat_ 的 Fine-grained token。');
   return async (path,body,method=body?'POST':'GET')=>{
-    const response=await fetch(api+path,{
+    const url=path==='@me'?'https://api.github.com/user':path==='@repo'?api.slice(0,-1):api+path;
+    const response=await fetch(url,{
       method,redirect:'error',referrerPolicy:'no-referrer',credentials:'omit',cache:'no-store',
       headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})},
       body:body?JSON.stringify(body):undefined, signal:AbortSignal.timeout(60000)
@@ -27,6 +36,7 @@ async function read(api,sha) {
 export async function publish(api,post,media,status) {
   validate(post);
   status('正在核對 GitHub 上的版本…');
+  await verifyOwner(api);
   const head=(await api('git/ref/heads/main')).object.sha;
   const base=(await api('git/commits/'+head)).tree.sha;
   const tree=await api('git/trees/'+base+'?recursive=1');

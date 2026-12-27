@@ -1,6 +1,8 @@
 import {faces,face,faceClass,colors,richText,normalize,fontURLs,fontLinks,common,format,parts,write} from './typography.js';
 import {readingOptions,readingValue,esc,flat,src,assets,displayTitle,cover,dateText,essay,move,validate,validSlug,photoPath,site} from './model.js?v=4';
-import {client,publish} from './publish.js?v=4';
+import {publish} from './publish.js?v=5';
+
+export async function openEditor(session){
 
 const $=id=>document.getElementById(id);
 const html=(id,s)=>$(id).innerHTML=s;
@@ -647,17 +649,21 @@ on('publish',async()=>{
   if(!await save(true))return;
   text('confirmTitle',post.title);
   text('address',site+'column/'+post.slug+'.html');
-  text('feedback','');$('token').value='';$('auth').showModal();
+  text('feedback','');$('auth').showModal();
 });
-$('auth').onclose=()=>$('token').value='';
+on('logout',async()=>{
+  if(!await ready())return;
+  session=null;
+  document.body.replaceChildren();
+  location.reload();
+});
 $('auth').oncancel=e=>{if($('send').disabled)e.preventDefault()};
 on('send',async()=>{
-  const token=$('token').value.trim();$('token').value='';
-  const lock=val=>{$('send').disabled=val;$('token').disabled=val;$('auth').querySelector('[data-close]').disabled=val};
+  const lock=val=>{$('send').disabled=val;$('auth').querySelector('[data-close]').disabled=val};
   lock(true);
   try{
     const slug=post.slug;
-    const next=await publish(client(token),post,media,s=>text('feedback',s));
+    const next=await publish(session,post,media,s=>text('feedback',s));
     catalog=next;
     let cached=true;
     try{await store(s=>{s.put({catalog:next},'@published');s.delete(slug)})}catch{cached=false}
@@ -692,4 +698,5 @@ async function start(){
   else create();
   $('create').disabled=false;
 }
-start();
+await start();
+}
