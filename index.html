@@ -48,6 +48,58 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
   .share-actions{margin:0;justify-content:start}
   .share-btn{padding:6px 0;font-size:14px}
   @media(max-width:680px){.hero-actions a{padding:10px 16px;font-size:15px}.nav-item{padding:7px 0}main>section:not(.hero){padding:30px 0}}
+  /* Portfolio */
+  .work-grid{gap:clamp(20px,2.3vw,30px)}
+  .work{min-width:0}
+  .work h3{font-size:clamp(19px,1.7vw,23px);gap:6px}
+  .work h3 span{width:34px;height:34px;flex:none}
+  .work .column-meta{margin:12px 0 3px}
+  .work img,.pick-cover{aspect-ratio:1.56;background:#f5f7f0}
+  .work img{border:1px solid #2c382b12;object-position:50% 80%}
+  .collection img{object-fit:contain;object-position:center;background:#efddb0;aspect-ratio:602/850}
+  .pick-cover{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;border-radius:18px;background:#fde1d8;color:#3e5138;container-type:inline-size}
+  .pick-cover strong{font:italic 950 20cqw/1 system-ui,sans-serif;transform:rotate(-7deg);letter-spacing:-.06em;text-shadow:.025em .04em #ffcc54}
+  .pick-cover:before,.pick-cover:after{content:"✳";position:absolute;font:800 17cqw/1 system-ui;color:#e66e53;top:5%;left:8%;transform:rotate(-16deg)}
+  .pick-cover:after{top:auto;left:auto;right:9%;bottom:7%;font-size:12cqw;transform:rotate(16deg)}
+  @media(min-width:851px){
+    .work-grid{grid-template-columns:1.12fr 1fr 1fr}
+    .collection{grid-row:span 2;display:grid;grid-template-rows:1fr auto auto}
+    .collection img{height:100%;min-height:0;aspect-ratio:auto;contain:size}
+  }
+  @media(max-width:850px){
+    .collection{grid-column:1/-1;display:grid;align-content:center;grid-template-columns:42% 1fr;column-gap:5%;grid-template-rows:1fr 1fr}
+    .collection img{grid-row:span 2;max-height:310px}
+    .collection .column-meta{align-self:end}
+    .collection h3{align-self:start}
+  }
+  @media(max-width:520px){
+    .collection{display:block}
+    .collection img{max-height:360px}
+  }
+  html:has(#work-view[open]){overflow:hidden}
+  #work-view{width:min(1140px,96%);max-width:none;max-height:92vh;max-height:92dvh;overflow:hidden;padding:0;border:0;border-radius:18px;color:inherit;background:#fff}
+  #work-view[open]{display:flex;flex-direction:column}
+  #work-view::backdrop{background:rgb(22 30 20 / .68)}
+  .work-bar{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid #e0e5d9}
+  .work-bar h2{font-size:clamp(16px,2vw,22px);line-height:1.4;margin:0 auto 0 0}
+  .work-bar a{color:#506040;font-size:15px;font-weight:650;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+  .work-bar button{background:#f5f7f0;border:0;border-radius:50%;font-size:26px;width:44px;height:44px;line-height:1;flex:none}
+  .work-bar button:hover{background:#ffdf87}
+  .work-pages{overflow:auto;overscroll-behavior:contain;background:#f2f3ee;scrollbar-gutter:stable both-edges}
+  .work-pages:focus-visible{outline-offset:-3px}
+  .work-pages img{display:block;width:100%;height:auto;background:white;margin:auto}
+  .work-pages img.portrait{max-width:56vh}
+  .work-pages a{display:block;cursor:zoom-in}
+  .work-pages a:focus-visible{outline-offset:-4px}
+  .work-pages a+a{margin-top:12px}
+  #work-view.embed{width:min(740px,96%)}
+  .work-pages iframe{display:block;width:100%;height:min(67vh,545px);border:0;background:white}
+  @media(max-width:680px){
+    .work-bar{gap:8px;padding:8px 10px}
+    .work-bar a{font-size:14px}
+    .work-pages{scrollbar-gutter:auto}
+    #work-view{border-radius:12px}
+  }
 </style></head>
 <body>
   <div class="site">
@@ -57,6 +109,7 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="開啟選單">選單 <span class="menu-icon" aria-hidden="true">⌄</span></button>
         <div class="nav-links" id="mobileNav">
           <a class="nav-item" href="#about">關於我</a>
+          <a class="nav-item" href="#portfolio">作品集</a>
           <a class="nav-item" href="#column">專欄</a>
           <a class="nav-item" href="#tools">網頁工具</a>
           <a class="nav-item" href="#games">小遊戲</a>
@@ -74,7 +127,7 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
           <p class="identity">數位媒體設計研究生</p>
 <p class="lead">讓設計從脈絡出發，在乎把實務經驗中的看見與需求重新做設計思考，並透過圖文轉譯社會議題。</p>
           <div class="hero-actions">
-            <a class="cta" href="https://www.behance.net/6252b211" target="_blank" rel="noopener noreferrer">查看作品集 ↗</a>
+            <a class="cta" href="#portfolio">查看作品集 ↓</a>
             <a class="cta" href="mailto:key04604@gmail.com">聯絡我</a>
           </div>
           <span class="float-doodle d1">↗</span>
@@ -100,6 +153,49 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
 <article><span class="minor">02　</span><h3>視覺傳達</h3><p>使用 Illustrator、Photoshop、InDesign、Procreate 與 Canva，設計活動橫幅、社群圖文與插畫。</p></article>
 <article><span class="minor">03　</span><h3>活動與專案執行</h3><p>活動需求確認、內容發想、流程規劃及前置籌備，及活動現場機動支援。</p></article>
 </div></section>
+<section class="wrap" id="portfolio" aria-labelledby="portfolio-heading">
+  <h2 class="section-title" id="portfolio-heading">作品集</h2>
+  <div class="column-grid work-grid">
+    <a class="column-card work collection" href="https://www.behance.net/gallery/256991635/114-Portfolio?platform=direct" data-work="selected"
+       data-pages="portfolio love-1 love-2 love-3 safety-1 safety-2 safety-3 safety-4 wu-1 wu-2 wu-3">
+      <img src="portfolio/portfolio-thumb.jpg" alt="" width="602" height="850" loading="lazy">
+      <div class="column-meta">Portfolio</div>
+      <h3>設計作品集<span aria-hidden="true">→</span></h3>
+    </a>
+    <a class="column-card work" href="https://www.behance.net/gallery/256949061/_?platform=direct" data-work="safety"
+       data-pages="safety-1 safety-2 safety-3 safety-4">
+      <img src="portfolio/safety-1-thumb.jpg" alt="" width="850" height="601" loading="lazy">
+      <div class="column-meta">資訊設計</div>
+      <h3>人身安全交戰手冊<span aria-hidden="true">→</span></h3>
+    </a>
+    <a class="column-card work" href="https://www.behance.net/gallery/256876459/_?platform=direct" data-work="love"
+       data-pages="love-1 love-2 love-3">
+      <img src="portfolio/love-1-thumb.jpg" alt="" width="850" height="601" loading="lazy">
+      <div class="column-meta">資訊設計</div>
+      <h3>以愛為名的疾病<span aria-hidden="true">→</span></h3>
+    </a>
+    <a class="column-card work" href="https://www.behance.net/gallery/257453017/PICK-ME" data-work="pick-me"
+       data-embed="https://www.behance.net/embed/project/257453017?ilo0=1">
+      <div class="pick-cover" aria-hidden="true"><strong>PICK ME</strong></div>
+      <div class="column-meta">插畫設計</div>
+      <h3>PICK ME<span aria-hidden="true">→</span></h3>
+    </a>
+    <a class="column-card work" href="https://www.behance.net/gallery/258845431/WU-No-Limit?platform=direct" data-work="wu"
+       data-pages="wu-1 wu-2 wu-3">
+      <img src="portfolio/wu-2-thumb.jpg" alt="" width="850" height="601" loading="lazy">
+      <div class="column-meta">插畫設計</div>
+      <h3>Wu 邊無際<span aria-hidden="true">→</span></h3>
+    </a>
+  </div>
+</section>
+<dialog id="work-view" aria-labelledby="work-title">
+  <div class="work-bar">
+    <h2 id="work-title"></h2>
+    <a target="_blank" rel="noopener noreferrer">Behance ↗</a>
+    <button type="button" aria-label="關閉作品" autofocus>×</button>
+  </div>
+  <div class="work-pages" tabindex="0" role="region" aria-label="作品內容"></div>
+</dialog>
 <!-- column:start -->
 <section class="wrap" id="column" aria-labelledby="column-heading">
   <h2 class="section-title" id="column-heading">專欄</h2>
@@ -452,6 +548,93 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
       if (photo) photo.style.translate = `0 ${Math.min(y * 0.015, 10)}px`;
       if (note) note.style.translate = `0 ${Math.min(y * 0.01, 8)}px`;
     }, { passive: true });
+  </script>
+  <script>
+    (() => {
+      const view = document.getElementById('work-view');
+      if (!view.showModal) return;
+      const pages = view.querySelector('.work-pages');
+      const title = view.querySelector('h2');
+      const original = view.querySelector('a');
+      const close = view.querySelector('button');
+      const descriptions = {
+        portfolio: '設計作品集封面，街道、路標與社會工作場景的插畫',
+        'safety-1': '人身安全交戰手冊與摺頁全貌',
+        'safety-2': '從日常對話與衝突情境出發的手冊設計理念',
+        'safety-3': '以安全號誌為靈感的色彩計畫與字型設計',
+        'safety-4': '用不同情緒設計的角色與情境卡',
+        'love-1': '以愛為名的疾病，愛滋知識圖卡與手冊',
+        'love-2': '從實習時民眾常見的提問，整理愛滋相關迷思',
+        'love-3': '實體宣導活動發想與圖卡應用',
+        'wu-1': '以東吳大學校園為靈感的活動主視覺',
+        'wu-2': 'Wu 邊無際，校園地標與特色景物插畫',
+        'wu-3': '透明貼紙與活動拍貼框設計'
+      };
+      const works = [...document.querySelectorAll('.work-grid .work')];
+      function showWork(card) {
+        title.textContent = card.querySelector('h3').firstChild.textContent;
+        original.href = card.href;
+        pages.replaceChildren();
+        view.classList.toggle('embed', !!card.dataset.embed);
+        if (card.dataset.embed) {
+          const frame = document.createElement('iframe');
+          frame.title = title.textContent + ' 在 Behance 的作品預覽';
+          frame.src = card.dataset.embed;
+          frame.referrerPolicy = 'strict-origin-when-cross-origin';
+          frame.allowFullscreen = true;
+          pages.append(frame);
+        } else {
+          card.dataset.pages.split(' ').forEach((key, index) => {
+            const link = document.createElement('a');
+            const img = document.createElement('img');
+            img.alt = descriptions[key];
+            const portrait = key === 'portfolio';
+            img.width = portrait ? 1311 : 1850;
+            img.height = portrait ? 1850 : 1307;
+            if (portrait) img.className = 'portrait';
+            if (index) img.loading = 'lazy';
+            link.href = img.src = 'portfolio/' + key + '.jpg';
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.setAttribute('aria-label', '另開原圖放大檢視，' + img.alt);
+            link.append(img);
+            pages.append(link);
+          });
+        }
+        if (!view.open) view.showModal();
+        pages.scrollTop = 0;
+        close.focus({preventScroll:true});
+      }
+      function syncWork() {
+        const card = works.find(item => '#portfolio/' + item.dataset.work === location.hash);
+        if (card) showWork(card);
+        else if (view.open) view.close();
+      }
+      works.forEach(card => {
+        card.setAttribute('aria-haspopup', 'dialog');
+        card.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+          event.preventDefault();
+          history.pushState({workFromHome:true}, '', '#portfolio/' + card.dataset.work);
+          showWork(card);
+        });
+      });
+      close.addEventListener('click', () => view.close());
+      view.addEventListener('click', event => {
+        if (event.target === view) view.close();
+      });
+      view.addEventListener('close', () => {
+        pages.replaceChildren();
+        if (!location.hash.startsWith('#portfolio/')) return;
+        if (history.state?.workFromHome) history.back();
+        else {
+          history.replaceState(null, '', '#portfolio');
+          document.getElementById('portfolio').scrollIntoView();
+        }
+      });
+      window.addEventListener('hashchange', syncWork);
+      syncWork();
+    })();
   </script>
 </body>
 </html>
