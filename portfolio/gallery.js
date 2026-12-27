@@ -7,14 +7,23 @@
   const count = menu.querySelector('.position');
   const summary = menu.querySelector('summary');
   const starts = chapters.map(link => pages.indexOf(document.getElementById(link.hash.slice(1))));
+  let jump = -1;
   let current = -1;
   let active;
   let pending = false;
   function update() {
     pending = false;
-    const line = bar.offsetHeight + (window.innerHeight - bar.offsetHeight) * 0.35;
+    const top = bar.offsetHeight;
+    const line = top + Math.min(64, (window.innerHeight - top) * .15);
     const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-    const index = bottom ? pages.length - 1 : Math.max(0, pages.findLastIndex(p => p.getBoundingClientRect().top <= line));
+    // Short final sections may share a scroll position. Honor the chosen anchor there.
+    let index;
+    if (bottom) {
+      index = jump >= 0 && pages[jump].getBoundingClientRect().top >= top - 2 ? jump : pages.length - 1;
+    } else {
+      jump = -1;
+      index = Math.max(0, pages.findLastIndex(p => p.getBoundingClientRect().top <= line));
+    }
     if (current === index) return;
     current = index;
     count.textContent = (index + 1) + ' / ' + pages.length;
@@ -32,7 +41,12 @@
     }
   }
   document.addEventListener('click', e => {
-    if (!menu.contains(e.target) || e.target.closest('a')) menu.open = false;
+    const link = e.target.closest('a');
+    if (link && menu.contains(link)) {
+      jump = starts[chapters.indexOf(link)];
+      schedule();
+    }
+    if (!menu.contains(e.target) || link) menu.open = false;
   });
   document.addEventListener('focusin', e => {
     if (!menu.contains(e.target)) menu.open = false;
@@ -45,6 +59,11 @@
   });
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', schedule);
-  window.addEventListener('pageshow', schedule);
-  update();
+  function syncAnchor() {
+    jump = pages.indexOf(document.getElementById(location.hash.slice(1)));
+    schedule();
+  }
+  window.addEventListener('hashchange', syncAnchor);
+  window.addEventListener('pageshow', syncAnchor);
+  syncAnchor();
 })();
