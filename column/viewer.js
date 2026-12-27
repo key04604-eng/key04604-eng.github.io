@@ -18,6 +18,15 @@
   const original = dialog.querySelector('a');
   const counter = dialog.querySelector('span');
   let idx = 0, origin;
+  // Opt in to a visible, keyboard-accessible zoom control on portfolio pages.
+  let zoom;
+  if (links[0].closest('[data-zoom-control]')) {
+    zoom = document.createElement('button');
+    zoom.type = 'button';
+    zoom.textContent = '放大';
+    zoom.onclick = () => toggleZoom(.5, .5);
+    original.before(zoom);
+  }
   function show(index) {
     idx=(index+links.length)%links.length;
     const a=links[idx];
@@ -25,6 +34,7 @@
     image.src=original.href=a.href;
     counter.textContent=(idx+1)+' / '+links.length;
     area.classList.remove('zoomed');
+    if (zoom) zoom.textContent='放大';
     area.scrollTop=area.scrollLeft=0;
   }
   prev.hidden=next.hidden=links.length<2;
@@ -41,13 +51,17 @@
     origin?.focus({preventScroll:true});
     image.removeAttribute('src');
   };
-  image.onclick=e=>{
-    const rect=image.getBoundingClientRect();
-    const x=(e.clientX-rect.x)/rect.width,y=(e.clientY-rect.y)/rect.height;
-    if(area.classList.toggle('zoomed')){
+  function toggleZoom(x,y) {
+    const enlarged=area.classList.toggle('zoomed');
+    if(zoom) zoom.textContent=enlarged ? '縮小' : '放大';
+    if(enlarged){
       area.scrollLeft=x*image.clientWidth-area.clientWidth/2;
       area.scrollTop=y*image.clientHeight-area.clientHeight/2;
     }
+  }
+  image.onclick=e=>{
+    const rect=image.getBoundingClientRect();
+    toggleZoom((e.clientX-rect.x)/rect.width,(e.clientY-rect.y)/rect.height);
   };
   document.body.append(dialog);
   for (const [index,link] of links.entries()){

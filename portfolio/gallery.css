@@ -1,0 +1,75 @@
+/* Shared with the essays: typography, author, category and full-screen reader. */
+.project {--page-width:min(1040px, 92%);--bar-height:72px}
+.project :focus-visible {outline:3px solid #9a6614;outline-offset:3px}
+.project-bar {position:sticky;top:0;z-index:5;background:white;border-bottom:1px solid #e3e7dc}
+.project .essay-nav {min-height:var(--bar-height);width:var(--page-width);border:0;flex-wrap:nowrap;gap:clamp(12px,2.7vw,30px)}
+.project .author {margin-right:auto}
+.back,.project .author {display:flex;align-items:center;min-height:44px;white-space:nowrap}
+.chapters {position:relative}
+.chapters summary {
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-weight:600;color:#414f35;background:#f4f6ef;cursor:pointer;
+  min-height:44px;padding:6px 16px;border-radius:24px;list-style:none;
+}
+.chapters summary::-webkit-details-marker {display:none}
+.chapters summary::after {
+  content:"";width:7px;height:7px;border:solid currentColor;
+  border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg);
+}
+.chapters[open] summary::after {transform:translateY(2px) rotate(225deg)}
+.chapters summary:hover,.chapters[open] summary {background:#ffdf87}
+.position {font:500 14px/1.5 system-ui;font-variant-numeric:tabular-nums;color:#526041;white-space:nowrap}
+.chapters ol {
+  position:absolute;right:0;top:calc(100% + 7px);margin:0;padding:8px;list-style:none;
+  background:#fff;width:min(284px,92vw);max-height:calc(100vh - 90px);
+  max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain;
+  border:1px solid #dee4d8;border-radius:16px;box-shadow:0 12px 36px #2c382b1c;
+}
+.chapters a {display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:44px;border-radius:9px}
+.chapters a span {font:500 13px/1.5 system-ui;font-variant-numeric:tabular-nums;color:#606e55}
+.chapters a[aria-current] {background:#f4f6ef;color:#2c382b;font-weight:700}
+.chapters a:hover {background:#fff6d8;text-decoration:none}
+.project main {width:var(--page-width);margin:clamp(26px,4vw,50px) auto 0}
+.project h1 {color:#2c382b;margin:10px 0 clamp(24px,3vw,34px)}
+.project .viewer-bar button,.project .viewer-bar a {min-height:44px;min-width:44px}
+.project .viewer-bar :focus-visible {outline-color:#ffdf87}
+.gallery .photo {
+  display:block;margin:0;scroll-margin-top:calc(var(--bar-height) + 10px);
+  background:white;outline-offset:-4px;
+}
+.gallery .photo:focus-visible {position:relative;z-index:1;outline-offset:-4px}
+.gallery img,.project .viewer-content img {background:#fff}
+.gallery img {display:block;width:100%;height:auto}
+.gallery.book {background:#f5f6f2}
+.book .photo + .photo {margin-top:clamp(6px,1.1vw,12px)}
+.book .portrait {width:max(50%, min(100%,400px));margin-inline:auto}
+.project .essay-end {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px;align-items:start;margin-top:clamp(24px,4vw,42px);padding:20px 0 45px;
+}
+.project .essay-end a {display:flex;flex-direction:column;gap:4px;font-weight:650;font-size:clamp(16px,2.1vw,21px);line-height:1.5}
+.project .essay-end a:last-child {text-align:right}
+.project .essay-end span {font-size:14px;font-weight:500;color:#5b694a}
+@media(max-width:650px) {
+  .project {--bar-height:60px}
+  .project .essay-nav {gap:10px;font-size:14px}
+  .project .essay-nav .author {font-size:16px;gap:6px;letter-spacing:.04em}
+  .project .author img {width:28px;height:28px}
+  .chapters summary {gap:8px;padding:6px 12px;white-space:nowrap}
+  .position {font-size:13px}
+  .project main {width:100%}
+  .project article>header,.project .essay-end {margin-inline:4%}
+  .project .essay-end {gap:12px}
+  .project .viewer-bar {gap:6px;padding:10px 2px;font-size:13px}
+  .project .viewer-bar button,.project .viewer-bar a {min-height:44px;min-width:44px;padding:8px}
+  .project .viewer-bar a {display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:370px) {
+  .project .essay-nav .author {font-size:0;gap:0}
+  .project .viewer-bar {gap:4px}
+  .project .viewer-bar a {font-size:0;padding:5px}
+  .project .viewer-bar a::after {content:"原圖 ↗";font-size:13px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .chapters summary,.chapters a {transition:background-color .15s}
+}
