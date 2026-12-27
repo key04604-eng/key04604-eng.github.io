@@ -1,5 +1,5 @@
-import {assets,articleHTML,homeHTML,validate} from './model.js?v=3';
-const api='https://api.github.com/repos/key04604-eng/key04604-ing/';
+import {assets,articleHTML,homeHTML,validate} from './model.js?v=6';
+const api='https://api.github.com/repos/key04604-eng/key04604-eng.github.io/';
 const ownerId=329795935,repositoryId=1372443023;
 export async function verifyOwner(request){
   const user=await request('@me');
@@ -12,7 +12,7 @@ const conflict='網站上的文章已變更。已保留本機草稿，請先備�
 const errors={
   401:'授權碼無效或已過期，請重新建立 GitHub 授權碼。',
   403:'沒有寫入權限或暫時超過 GitHub 限額。請檢查儲存庫和 Contents 權限。',
-  404:'找不到指定內容，請確認授權碼可存取 key04604-ing。',
+  404:'找不到指定內容，請確認授權碼可存取 key04604-eng.github.io。',
   409:conflict,422:'GitHub 拒絕這次更新，可能有新的提交。請重新整理後再試。'
 };
 export function client(token) {
@@ -49,6 +49,7 @@ export async function publish(api,post,media,status) {
   if(catalog.version!==1||old?.sha!==post.sha||files.get(page)!==post.sha) throw Error(conflict);
   const p=structuredClone(post);
   delete p.layoutBase;
+  delete p.urlBase;
   const posts=[p,...catalog.posts.filter(q=>q.slug!==p.slug)].sort((a,b)=>b.date.localeCompare(a.date));
   const homepage=homeHTML(home,posts);
   const changes=[];

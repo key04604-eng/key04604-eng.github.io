@@ -145,7 +145,7 @@ def inspect_link(u):
  try:
   with limits[urlsplit(u).hostname]:
    safe(u)
-   req=urllib.request.Request(u,headers={'User-Agent':'ArtRadar/1.1 (+https://key04604-eng.github.io/key04604-ing/art-radar.html)'})
+   req=urllib.request.Request(u,headers={'User-Agent':'ArtRadar/1.1 (+https://key04604-eng.github.io/art-radar.html)'})
    time.sleep(.25)
    with urllib.request.build_opener(Redirect).open(req,timeout=10) as res:
     if not detail(res.url) or res.status!=200 or 'html' not in res.headers.get_content_type(): return ''

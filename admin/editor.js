@@ -1,6 +1,6 @@
 import {faces,face,faceClass,colors,richText,normalize,fontURLs,fontLinks,common,format,parts,write} from './typography.js';
-import {readingOptions,readingValue,esc,flat,src,assets,displayTitle,cover,dateText,essay,move,validate,validSlug,photoPath,site} from './model.js?v=4';
-import {publish} from './publish.js?v=5';
+import {readingOptions,readingValue,esc,flat,src,assets,displayTitle,cover,dateText,essay,move,validate,validSlug,photoPath,site} from './model.js?v=6';
+import {publish} from './publish.js?v=6';
 
 export async function openEditor(session){
 
@@ -94,9 +94,9 @@ function showCover(){
 function load(p,images={}) {
   clearTimeout(saveTimer);
   post=structuredClone(p);
-  // Only the two unchanged article bodies migrated to the inline viewer.
+  // Migrate existing local drafts only when the corresponding published text has not changed.
   const current=catalog.posts.find(q=>q.slug===post.slug);
-  if(current?.layoutBase && post.sha===current.layoutBase){
+  if(current && post.sha && (post.sha===current.layoutBase || post.sha===current.urlBase)){
     post.sha=current.sha;
     for(const b of flat(post.blocks)){
       if(b.type==='link' && b.text==='貧窮人的台北｜Facebook 原圖'){

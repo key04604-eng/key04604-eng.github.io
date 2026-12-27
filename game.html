@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#05020b" />
   <title>Galaxian 小蜜蜂</title>
+  <link rel="canonical" href="https://key04604-eng.github.io/game.html">
   <style>
     :root{--bg:#05020b;--cyan:#38f7ff;--pink:#ff3fd8;--purple:#8b5cff;--yellow:#ffe86b;--green:#68ff9a;--white:#f8f7ff;--panel:rgba(10,5,24,.84)}
     *{box-sizing:border-box} html,body{width:100%;min-height:100%;margin:0;background:radial-gradient(circle at 50% 115%,rgba(255,63,216,.23),transparent 28%),linear-gradient(#06020d 0%,#090319 58%,#12032b 100%);color:var(--white);font-family:"Courier New","PingFang TC","Noto Sans TC",monospace;overflow-x:hidden}
@@ -55,9 +56,9 @@
 </style></head>
 <body>
   <main class="shell">
-    <div class="topbar"><h1 class="title">GALAXIAN 小蜜蜂</h1><a class="home" href="index.html">← 回首頁</a></div>
+    <div class="topbar"><h1 class="title">GALAXIAN 小蜜蜂</h1><a class="home" href="./">← 回首頁</a></div>
     <section class="hud" aria-label="遊戲資訊"><div class="hud-box">分數：<span id="score">0</span></div><div class="hud-box">最高分：<span id="highScore">0</span></div></section>
-    <div class="mobile-status" aria-label="手機遊戲資訊"><a class="home" href="index.html">← 回首頁</a><div class="mobile-stat">分數：<span id="mobileScore">0</span></div><div class="mobile-stat">最高分：<span id="mobileHighScore">0</span></div></div>
+    <div class="mobile-status" aria-label="手機遊戲資訊"><a class="home" href="./">← 回首頁</a><div class="mobile-stat">分數：<span id="mobileScore">0</span></div><div class="mobile-stat">最高分：<span id="mobileHighScore">0</span></div></div>
     <div class="game-wrap">
       <canvas id="game" tabindex="-1" width="480" height="600" aria-label="Galaxian 小蜜蜂遊戲畫面"></canvas><div class="scanlines"></div>
       <div class="overlay" id="startOverlay"><div class="panel"><h2>準備出擊</h2><p>你有 <strong>5 次生命</strong>，擊落敵機可得分。</p>

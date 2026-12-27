@@ -1,5 +1,5 @@
 import {escapeText,richText,faceClass,fontLinks} from './typography.js';
-export const site = 'https://key04604-eng.github.io/key04604-ing/';
+export const site = 'https://key04604-eng.github.io/';
 export const esc=escapeText;
 export const flat = blocks => blocks.flatMap(b => b.type === 'columns' ? b.cells.flat() : b);
 export const displayTitle = p => p.short.trim() || p.title.trim() || '未命名文章';

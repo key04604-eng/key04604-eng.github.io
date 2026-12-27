@@ -1,4 +1,4 @@
-import {client,verifyOwner} from './publish.js?v=5';
+import {client,verifyOwner} from './publish.js?v=6';
 
 const key=document.getElementById('key');
 const enter=document.getElementById('enter');
@@ -12,7 +12,7 @@ async function unlock(){
     const session=client(key.value.trim());
     key.value='';
     await verifyOwner(session);
-    const {openEditor}=await import('./editor.js?v=5');
+    const {openEditor}=await import('./editor.js?v=6');
     const workspace=document.getElementById('workspace').content;
     document.body.replaceChildren(workspace);
     await openEditor(session);
