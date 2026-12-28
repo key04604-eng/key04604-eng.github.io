@@ -74,42 +74,67 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
     .collection img{max-height:360px}
   }
   /* 活動專案 */
-  .project-list{border:1px solid #dfe5d7;border-radius:18px;--inset:clamp(18px,2.2vw,28px);--year:4rem}
+  .project-list{border:1px solid #dfe5d7;border-radius:18px;--inset:clamp(18px,2.2vw,28px)}
   .project:first-child{border-radius:18px 18px 0 0}
   .project:last-child{border-radius:0 0 18px 18px}
   .project+.project{border-top:1px solid #dfe5d7}
   .project summary{
-    display:grid;grid-template-columns:var(--year) minmax(0,1fr) auto 36px;
-    align-items:center;column-gap:var(--inset);padding:21px var(--inset);
+    display:grid;grid-template-columns:minmax(0,1fr) auto 36px;
+    grid-template-areas:"info size toggle" "cover cover cover";
+    align-items:center;column-gap:var(--inset);padding:var(--inset);
     border-radius:inherit;list-style:none;cursor:pointer
   }
   .project summary::-webkit-details-marker{display:none}
-  .project time{width:fit-content;font:700 15px/1.3 system-ui;letter-spacing:.08em;color:#52633d;box-shadow:inset 0 -.48em #fff0b7}
+  .project-cover{grid-area:cover;justify-self:center;display:block;width:100%;height:auto;border-radius:12px;outline:1px solid #2c382b14;outline-offset:-1px}
+  .project[open] .project-cover{max-width:46rem;margin-top:20px}
+  .project[open] .project-poster{max-width:25rem}
+  .project:not([open]) .project-poster{aspect-ratio:2/1;object-fit:cover;object-position:50% 39%}
+  .project-info{grid-area:info;min-width:0}
+  .project time{display:block;margin:0 0 7px;width:fit-content;font:700 14px/1.3 system-ui;letter-spacing:.08em;color:#52633d;box-shadow:inset 0 -.48em #fff0b7}
   .project-title{display:block;font-size:clamp(18px,1.7vw,21px);line-height:1.5;text-wrap:balance}
   .project-role{display:block;margin-top:4px;color:#56614e;font-size:15px}
-  .project-size{color:#52633d;font-size:15px;text-align:right}
+  .project-size{grid-area:size;color:#52633d;font-size:15px;text-align:right}
   .project-size span{display:block}
   .project-size b{font:700 1.35em/1.35 system-ui;font-variant-numeric:tabular-nums}
-  .project-toggle{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#f1f5e9;color:#414f35}
+  .project-toggle{grid-area:toggle;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#f1f5e9;color:#414f35}
   .project-toggle::before,.project-toggle::after{content:"";grid-area:1/1;background:currentColor;width:14px;height:2px;border-radius:1px}
   .project-toggle::after{transform:rotate(90deg)}
   .project[open] .project-toggle::after{display:none}
   .project[open] .project-toggle,.project summary:is(:hover,:focus-visible) .project-toggle{background:#ffdf87}
   .project[open]{background:#f8faf4}
-  .project-detail{margin:0 var(--inset) 0 calc(var(--year) + 2 * var(--inset));max-width:46rem;padding-bottom:22px;line-height:1.85}
+  .project-detail{width:calc(100% - 2 * var(--inset));margin-inline:auto;max-width:46rem;padding-bottom:var(--inset);line-height:1.85}
   .project-detail p,.project-detail ul{margin:0}
   .project-detail ul{padding-left:1.3em}
   .project-detail p+ul,.project-detail li+li{margin-top:8px}
   .project-detail li::marker{color:#68794b}
   .project-detail a{display:inline-block;margin-top:12px;padding:6px 0;color:#52633d;font-weight:650;text-decoration:underline;text-underline-offset:5px}
   .project-detail a:hover{color:#2c382b}
-  @media(max-width:760px){
-    .project summary{grid-template-columns:minmax(0,1fr) 36px;gap:8px 10px;padding-block:18px}
-    .project-toggle{grid-area:1/2/3/3;align-self:start}
+  @media(min-width:941px){
+    .project:not([open]) summary:has(.project-cover){
+      grid-template-columns:clamp(210px,21vw,264px) minmax(0,1fr) auto 36px;
+      grid-template-areas:"cover info size toggle";padding-block:18px
+    }
+  }
+  @media(max-width:940px){
+    .project summary{grid-template-columns:minmax(0,1fr) 36px;grid-template-areas:"info toggle" "size size" "cover cover"}
+    .project-toggle{align-self:start}
     .project-title{overflow-wrap:anywhere}
     .project-role,.project-size{font-size:14px}
-    .project-size{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 14px;text-align:left}
-    .project-detail{margin-inline:var(--inset)}
+    .project-size{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px .35em;text-align:left;margin-top:8px}
+    .project-size span+span{margin-left:.5em}
+  }
+  @media(min-width:641px) and (max-width:940px){
+    .project:not([open]) summary:has(.project-cover){
+      grid-template-columns:32% minmax(0,1fr) 36px;
+      grid-template-areas:"cover info toggle" "cover size toggle"
+    }
+    .project:not([open]) .project-info{align-self:end}
+    .project:not([open]) .project-size{align-self:start}
+  }
+  @media(max-width:640px){
+    .project summary{column-gap:10px}
+    .project:not([open]) summary{grid-template-areas:"cover cover" "info toggle" "size size"}
+    .project:not([open]) .project-cover{margin-bottom:16px}
   }
 </style></head>
 <body>
@@ -200,8 +225,10 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
   <div class="project-list">
     <details class="project">
       <summary>
-        <time datetime="2022">2022</time>
-        <span>
+        <img class="project-cover" src="https://static.accupass.com/eventbanner/2112191517501118314064.jpg"
+             alt="偶像培訓營的歌唱、舞蹈、戲劇與表演講師陣容" width="1080" height="540" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <span class="project-info">
+          <time datetime="2022">2022</time>
           <strong class="project-title">創藝時代—偶像培訓計畫</strong>
           <span class="project-role">活動宣傳、課程拍攝與現場支援</span>
         </span>
@@ -219,8 +246,10 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
     </details>
     <details class="project">
       <summary>
-        <time datetime="2022">2022</time>
-        <span>
+        <img class="project-cover project-poster" src="projects/sheng-sherman.jpg"
+             alt="Sheng 與 Sherman 的雙人演出海報，5 月 14 日晚間 6 點於存在音樂開演" width="750" height="1333" loading="lazy" decoding="async">
+        <span class="project-info">
+          <time datetime="2022">2022</time>
           <strong class="project-title">存在感羚羊｜音樂展演活動</strong>
           <span class="project-role">宣傳圖文、演出協調與現場執行</span>
         </span>
@@ -236,8 +265,10 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
     </details>
     <details class="project">
       <summary>
-        <time datetime="2021">2021</time>
-        <span>
+        <img class="project-cover" src="https://static.accupass.com/eventbanner/2111301212275182971620.jpg"
+             alt="Hello World！四四南村異國聖誕市集活動插畫" width="1076" height="538" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <span class="project-info">
+          <time datetime="2021">2021</time>
           <strong class="project-title">異國聖誕市集</strong>
           <span class="project-role">媒體宣傳、識別名牌設計與攤位接待</span>
         </span>
@@ -255,8 +286,10 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
     </details>
     <details class="project">
       <summary>
-        <time datetime="2021">2021</time>
-        <span>
+        <img class="project-cover" src="https://assets.kktix.io/upload_images/140365/2111251133401884882367_large.jpeg"
+             alt="剃刀蔣與米奇林的嘻哈音樂製作講座主視覺" width="1200" height="630" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <span class="project-info">
+          <time datetime="2021">2021</time>
           <strong class="project-title">嘻進你的腦，怎麼可能不懂＿＿！</strong>
           <span class="project-role">講座拍攝與現場支援</span>
         </span>
@@ -406,6 +439,12 @@ main>section:not(.hero){padding:42px 0;border-top:1px solid #e0e5d9}.section-tit
     const siteTitle = '林鈺晴｜數位媒體設計研究生';
     const siteDescription = '讓設計從脈絡出發，在乎把實務經驗中的看見與需求重新做設計思考，並透過圖文轉譯社會議題。';
 
+
+    // Keep the project text and source link usable if a host retires its banner.
+    document.querySelectorAll('#projects .project-cover').forEach(img => {
+      if (img.complete && !img.naturalWidth) img.remove();
+      else img.addEventListener('error', () => img.remove(), {once:true});
+    });
 
     function getWeatherLabel(code) {
       if (code === 0) return ['晴朗', '☀️'];
