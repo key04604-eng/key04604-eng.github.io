@@ -39,6 +39,12 @@ body .dial .timer.long{font-size:11.5cqi}
 .panel .timer-modes{max-width:410px}
 .panel .timer-modes button{padding-inline:5px;white-space:nowrap;font-size:15px}
 .panel .field{min-width:0}
+.clock-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin:4px 0 18px}
+.clock-tools .status{margin:0;min-width:0;overflow-wrap:anywhere}
+.panel #clockBtn{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:42px;padding:8px 15px;font-size:15px}
+.panel #clockBtn[aria-expanded=true]{background:#edf2e4}
+#clockHint{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:-8px 0 16px;color:#59674e;font-size:14px;text-align:center}
+#clockPop{min-height:38px;padding:6px 12px}
 @media(max-width:410px){.panel .timer-modes button{font-size:13px}.panel .actions{display:grid;grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
@@ -55,7 +61,15 @@ body .dial .timer.long{font-size:11.5cqi}
         <div class="band" id="ring" aria-hidden="true"></div>
         <div class="band extra" id="extra" aria-hidden="true" hidden></div>
         <div class="face"><div class="timer" id="timer" role="timer">25:00</div><small id="scale">剩餘時間・每格 5 分</small></div>
-      </div><div class="status" id="status" aria-live="polite">尚未開始</div>
+      </div>
+      <div class="clock-tools">
+        <div class="status" id="status" aria-live="polite">尚未開始</div>
+        <button type="button" id="clockBtn" aria-expanded="false" title="開啟獨立的數位時鐘">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg>
+          <span id="clockLabel">桌面小鐘</span>
+        </button>
+      </div>
+      <div id="clockHint" role="status" hidden><span id="clockMessage"></span><button type="button" id="clockPop" hidden>改開獨立視窗</button></div>
       <div class="grid">
         <div class="field"><label for="category">類別</label><input id="category" list="cats" value="設計" placeholder="工作、設計、生活、讀書"><datalist id="cats"><option value="工作"><option value="設計"><option value="生活"><option value="讀書"></datalist></div>
         <div class="field"><label for="task">執行名稱（必填）</label><input required id="task" placeholder="例如：作品集排版"></div>
@@ -74,6 +88,60 @@ body .dial .timer.long{font-size:11.5cqi}
   <section class="week"><h2>當週總覽表</h2><div class="weekgrid" id="weekGrid"></div></section>
   <section class="records"><h2>本週紀錄</h2><div id="records"></div></section>
 </main>
+<template id="clockUI">
+  <style>
+    :root{color-scheme:dark;background:#263827;color:#fcf9ee;font:15px "PingFang TC","Noto Sans TC",system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0}
+    main{height:100vh;display:grid;grid-template-rows:auto 1fr auto;gap:4px;padding:clamp(6px,5vh,14px) clamp(10px,5vw,22px) clamp(10px,7vh,20px)}
+    header,footer{display:flex;align-items:center;gap:10px}
+    #mode{display:flex;align-items:center;gap:7px;font-weight:650;white-space:nowrap;color:#ffdf87}
+    #mode::before{content:"";width:8px;height:8px;background:currentColor;border-radius:50%}
+    main[data-state=running] #mode{color:#c4e9b2}
+    main[data-state=done]{background:#ffdf87;color:#263827}
+    main[data-state=done] #mode{color:inherit}
+    input,button{font:inherit;color:inherit;background:none;border:1px solid transparent}
+    input{flex:1;min-width:0;padding:4px 5px;text-align:right;text-overflow:ellipsis;border-radius:6px}
+    input:focus,input:placeholder-shown{border-color:currentColor;background:#ffffff0a}
+    input::placeholder{color:inherit;opacity:.78}
+    input:focus{cursor:text}
+    :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+    #digits{text-align:center;align-self:center;font:700 min(26vw,41vh)/1 ui-rounded,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+    #digits.long{font-size:min(18vw,38vh)}
+    button{flex:1;min-width:0;min-height:clamp(32px,21vh,44px);padding:4px 2px;border-radius:24px;border-color:#91a68c;font-weight:650;cursor:pointer}
+    button:hover{background:#ffffff1a}
+    #toggle{background:#ffdf87;color:#233524;border-color:transparent}
+    #toggle:focus-visible{outline-color:white}
+    #toggle:hover{background:#ffe9ae}
+    main[data-state=done] #save{background:#263827;color:#fff;border-color:transparent}
+    #progress{position:fixed;bottom:0;left:0;background:#ffdf87;width:100%;height:4px;transform-origin:left}
+    @media(max-width:235px),(max-height:151px){
+      :root{font-size:13px}
+      main{gap:2px;padding:5px 8px 9px}
+      #digits{font-size:min(27vw,36vh)}
+      header,footer{gap:6px}
+    }
+    @media(max-height:125px){
+      main{grid-template-rows:1fr auto}
+      main:not([data-state=idle]) header{display:none}
+      #digits,#digits.long{font-size:min(18vw,32vh)}
+      main[data-state=idle] #digits{font-size:min(18vw,24vh)}
+      button{min-height:26px;padding:1px}
+    }
+  </style>
+  <main>
+    <header>
+      <span id="mode" role="status"></span>
+      <input id="clockTask" aria-label="執行名稱（必填）" placeholder="輸入執行名稱" autocomplete="off" required>
+    </header>
+    <div id="digits" role="timer"></div>
+    <footer>
+      <button type="button" id="toggle">開始</button>
+      <button type="button" id="save" hidden>完成並記錄</button>
+    </footer>
+    <div id="progress" aria-hidden="true"></div>
+  </main>
+</template>
 <script>
 (()=>{
   const K='ching-pomodoro-records-v2';
@@ -97,8 +165,14 @@ body .dial .timer.long{font-size:11.5cqi}
   const ring=document.getElementById('ring'),extra=document.getElementById('extra'),scale=document.getElementById('scale');
   let up=false,autoEnd=false,editing=false,held=null;
   const finishBtn=document.getElementById('finishBtn');
+  const clockBtn=document.getElementById('clockBtn');
+  const clockLabel=document.getElementById('clockLabel');
+  const clockHint=document.getElementById('clockHint');
+  const clockPop=document.getElementById('clockPop');
+  let clock=null;
   function layout(){
-    document.querySelector('.dial').hidden=startBtn.hidden=pauseBtn.hidden=editing;
+    if(editing)closeClock();
+    document.querySelector('.dial').hidden=startBtn.hidden=pauseBtn.hidden=clockBtn.hidden=editing;
     document.querySelectorAll('.times').forEach(el=>el.hidden=!editing);
     quick.hidden=up||editing;
     finishBtn.textContent=editing?'儲存紀錄':'完成並記錄';
@@ -106,11 +180,12 @@ body .dial .timer.long{font-size:11.5cqi}
     modes.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===(editing?'manual':up?'up':'down'))))
   }
   for(const field of [start,end]) field.addEventListener('input',()=>{autoEnd=false});
-  let id=null;
+  let ticker=null;
   let running=false;
   let started=null;
   let segmentStartedAt=null;
   let elapsedMs=0;
+  const elapsedAt=now=>elapsedMs+(running?Math.max(0,now-segmentStartedAt):0);
 
   const pad=n=>String(n).padStart(2,'0');
   const tv=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -125,21 +200,31 @@ body .dial .timer.long{font-size:11.5cqi}
     return `${ss} 秒`;
   };
 
-  const draw=(ms=elapsedMs)=>{
+  function clockFace(ms){
     const seconds=up?Math.floor(ms/1000):Math.max(0,Math.ceil(mins*60-ms/1000));
     const hours=Math.floor(seconds/3600);
-    timer.classList.toggle('long',up&&hours>0);
-    timer.textContent=(up&&hours?pad(hours)+':':'')+pad(Math.floor((up?seconds%3600:seconds)/60))+':'+pad(seconds%60);
+    const time=(up&&hours?pad(hours)+':':'')+pad(Math.floor((up?seconds%3600:seconds)/60))+':'+pad(seconds%60);
+    const state=!up&&!seconds?'done':running?'running':started?'paused':'idle';
+    const label=state==='done'?'時間到':state==='paused'?'已暫停':up?'正計時':'倒數';
+    return {seconds,time,state,label,remaining:up?null:seconds/(mins*60)};
+  }
+
+  const draw=(ms=elapsedMs)=>{
+    const face=clockFace(ms);
+    const {seconds,time}=face;
+    timer.classList.toggle('long',time.length>5);
+    if(timer.textContent!==time)timer.textContent=time;
     const arc=up&&seconds>0?(seconds-1)%3600+1:Math.min(seconds,3600);
     ring.style.setProperty('--amount',arc/36+'%');
     extra.hidden=up||seconds<=3600;
     extra.style.setProperty('--amount',Math.max(0,seconds-3600)/36+'%');
     scale.textContent=(up?'已計時':'剩餘時間')+'・每格 5 分';
-    const done=!up&&seconds===0;
+    const done=face.state==='done';
     startBtn.disabled=running||done;finishBtn.disabled=!editing&&!started;
     startBtn.textContent=done?'已到時':running?'進行中':started?'繼續':'開始';
     pauseBtn.disabled=!running;
     chips.forEach(x=>x.disabled=running);
+    clock?.paint(face);
   };
 
   const load=()=>{
@@ -172,10 +257,18 @@ body .dial .timer.long{font-size:11.5cqi}
 
   const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
 
+  // Only one heartbeat. A visible clock window can keep painting when the tab is minimized.
+  function schedule(){
+    if(ticker&&!ticker.host.closed)ticker.host.clearInterval(ticker.id);
+    ticker=null;
+    if(!running)return;
+    const host=clock?.win||window;
+    ticker={host,id:host.setInterval(()=>tick(),250)};
+  }
+
   function stop(ms){
-    clearInterval(id);
-    id=null;
     running=false;
+    schedule();
     elapsedMs=ms;
     segmentStartedAt=null;
     draw();
@@ -184,7 +277,7 @@ body .dial .timer.long{font-size:11.5cqi}
   function tick(pausing=false){
     if(!running)return;
     const now=Date.now();
-    const ms=elapsedMs+Math.max(0,now-segmentStartedAt);
+    const ms=elapsedAt(now);
     const limit=mins*60000;
     if(!up&&ms>=limit){
       stop(limit);
@@ -216,10 +309,12 @@ body .dial .timer.long{font-size:11.5cqi}
     running=true;
     status.textContent=up?'正計時中':'倒數中';
     draw();
-    id=setInterval(()=>tick(),250);
+    schedule();
   }
 
   function pause(){tick(true)}
+
+  function refresh(){if(running)tick();else draw()}
 
   function reset(){
     started=null;
@@ -313,6 +408,7 @@ body .dial .timer.long{font-size:11.5cqi}
     reset();
     render();
     status.textContent=`已記錄：${recordedTask}・實際執行 ${dur(recordedDuration)}`;
+    return true;
   }
 
   function render(){
@@ -373,6 +469,225 @@ body .dial .timer.long{font-size:11.5cqi}
     if((started||start.value||end.value)&&!confirm('確定重設？這次未記錄的時間會清除。'))return;
     reset()
   });
+
+
+  function hint(message='',offerPopup=false){
+    document.getElementById('clockMessage').textContent=message;
+    clockHint.hidden=!message;
+    clockPop.hidden=!offerPopup;
+  }
+
+  function setClock(view){
+    clock=view;
+    clockLabel.textContent=view?'關閉小鐘':'桌面小鐘';
+    clockBtn.title=view?'關閉小鐘，保留目前計時':'開啟獨立的數位時鐘';
+    clockBtn.setAttribute('aria-expanded',String(!!view));
+    hint();
+    schedule();
+    refresh();
+  }
+
+  function closeClock(){
+    const old=clock;
+    if(old){
+      setClock(null);
+      old.close();
+    }
+    hint();
+  }
+
+  // Both window types use the same form values, buttons and record store as the main timer.
+  function windowClock(win){
+    const doc=win.document;
+    doc.documentElement.lang='zh-Hant';
+    doc.title='桌面小鐘';
+    doc.body.replaceChildren(doc.importNode(document.getElementById('clockUI').content,true));
+    const panel=doc.querySelector('main');
+    const digits=doc.getElementById('digits');
+    const mode=doc.getElementById('mode');
+    const field=doc.getElementById('clockTask');
+    const toggle=doc.getElementById('toggle');
+    const saveBtn=doc.getElementById('save');
+    const progress=doc.getElementById('progress');
+    const view={
+      win,
+      close(){if(!win.closed)win.close()},
+      paint({time,state,label,remaining}){
+        if(win.closed){setClock(null);return}
+        if(field.value!==task.value)field.value=task.value;
+        if(digits.textContent!==time){
+          digits.textContent=time;
+          digits.classList.toggle('long',time.length>5);
+          digits.style.fontSize=time.length>8?'min(15vw,30vh)':'';
+        }
+        if(mode.textContent!==label){mode.textContent=label;mode.title=''}
+        if(panel.dataset.state!==state){
+          panel.dataset.state=state;
+          toggle.hidden=state==='done';
+          toggle.textContent=running?'暫停':started?'繼續':'開始';
+          saveBtn.hidden=!started;
+        }
+        progress.hidden=remaining===null;
+        if(remaining!==null)progress.style.transform='scaleX('+remaining+')';
+      }
+    };
+    function validTask(){
+      if(task.value.trim())return true;
+      mode.textContent='請填名稱';
+      field.focus();
+      return false;
+    }
+    field.addEventListener('input',()=>{task.value=field.value;refresh()});
+    field.addEventListener('keydown',event=>{
+      if(event.key==='Enter'&&!event.isComposing&&!running&&!toggle.hidden)toggle.click();
+    });
+    toggle.addEventListener('click',()=>{
+      if(running)pause();
+      else if(validTask())startTimer();
+    });
+    saveBtn.addEventListener('click',()=>{
+      if(!started||!validTask())return;
+      if(finish()){
+        mode.textContent='已記錄';
+        field.focus();
+      }else{
+        mode.textContent='未能記錄';
+        mode.title=status.textContent;
+      }
+    });
+    win.addEventListener('pagehide',()=>{if(clock===view)setClock(null)},{once:true});
+    return view;
+  }
+
+  // Video-only Picture in Picture (including Safari). Only the drawn clock is streamed.
+  function paintVideo(ctx,{time,state,label,remaining}){
+    const done=state==='done';
+    const ink=done?'#263827':'#fcf9ee';
+    const accent=done?ink:'#ffdf87';
+    ctx.fillStyle=done?'#ffdf87':'#263827';
+    ctx.fillRect(0,0,900,420);
+    ctx.textBaseline='middle';
+    ctx.textAlign='left';
+    ctx.fillStyle=state==='running'?'#c4e9b2':accent;
+    ctx.beginPath();
+    ctx.arc(60,77,11,0,Math.PI*2);
+    ctx.fill();
+    ctx.font='600 42px "PingFang TC","Noto Sans TC",sans-serif';
+    ctx.fillText(label,90,77);
+    ctx.fillStyle=ink;
+    ctx.textAlign='right';
+    let name=Array.from(task.value.trim()).slice(0,16).join('');
+    while(name&&ctx.measureText(name+'…').width>540)name=Array.from(name).slice(0,-1).join('');
+    if(name!==task.value.trim())name+='…';
+    ctx.fillText(name,850,77);
+    ctx.font='bold '+(time.length>5?152:234)+'px Menlo,monospace';
+    ctx.textAlign='center';
+    ctx.fillText(time,450,257,820);
+    if(remaining!==null){
+      ctx.fillStyle=accent;
+      ctx.fillRect(0,408,900*remaining,12);
+    }
+  }
+
+  async function videoClock(video){
+    const canvas=document.createElement('canvas');
+    canvas.width=900;canvas.height=420;
+    const ctx=canvas.getContext('2d');
+    const stream=canvas.captureStream();
+    const track=stream.getVideoTracks()[0];
+    video.playsInline=true;
+    video.muted=true;
+    video.setAttribute('aria-hidden','true');
+    video.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    document.body.append(video);
+    video.srcObject=stream;
+    const pip='picture-in-picture';
+    let lastTime,lastTask,lastState,timeout;
+    const view={
+      paint(face){
+        if(lastTime===face.time&&lastTask===task.value&&lastState===face.state)return;
+        lastTime=face.time;lastTask=task.value;lastState=face.state;
+        paintVideo(ctx,face);
+        track.requestFrame?.();
+      },
+      close(){
+        try{
+          if(document.pictureInPictureElement===video)document.exitPictureInPicture().catch(()=>{});
+          else if(video.webkitPresentationMode===pip)video.webkitSetPresentationMode('inline');
+        }finally{
+          stream.getTracks().forEach(t=>t.stop());
+          video.srcObject=null;
+          video.remove();
+        }
+      }
+    };
+    function left(){
+      if(clock===view)closeClock();
+    }
+    video.addEventListener('leavepictureinpicture',left);
+    video.addEventListener('webkitpresentationmodechanged',()=>{
+      if(video.webkitPresentationMode!==pip)left();
+    });
+    track.addEventListener('ended',left);
+    try{
+      const playing=video.play();
+      view.paint(clockFace(elapsedAt(Date.now())));
+      await Promise.race([playing,new Promise((_,reject)=>{timeout=setTimeout(reject,3500)})]);
+      if(editing)throw new Error('Manual mode');
+      if(document.pictureInPictureEnabled&&video.requestPictureInPicture){
+        await video.requestPictureInPicture();
+      }else if(video.webkitSupportsPresentationMode?.(pip)){
+        video.webkitSetPresentationMode(pip);
+      }else throw new Error('No video Picture in Picture');
+      return view;
+    }catch(error){
+      view.close();
+      throw error;
+    }finally{
+      clearTimeout(timeout);
+    }
+  }
+
+  async function openClock(popup=false){
+    if(editing||clockBtn.disabled)return;
+    if(clock)closeClock();
+    hint();
+    clockBtn.disabled=true;
+    const size={width:304,height:178};
+    let win;
+    try{
+      if(!popup&&window.documentPictureInPicture?.requestWindow){
+        win=await window.documentPictureInPicture.requestWindow(size);
+      }else{
+        const video=!popup&&document.createElement('video');
+        if(video&&HTMLCanvasElement.prototype.captureStream&&
+          ((document.pictureInPictureEnabled&&video.requestPictureInPicture)||video.webkitSetPresentationMode)){
+          const view=await videoClock(video);
+          if(editing){view.close();return}
+          setClock(view);
+          hint('子母畫面僅顯示時間。',true);
+          return;
+        }
+        popup=true;
+        win=window.open('','_blank','popup,width='+size.width+',height='+size.height);
+        if(!win)throw new Error('Popup blocked');
+      }
+      if(editing){win.close();return}
+      setClock(windowClock(win));
+    }catch{
+      if(win&&!win.closed)win.close();
+      if(!editing)hint(popup?'請允許本站開啟彈出式視窗，再試一次。':'無法開啟子母畫面。',true);
+    }finally{
+      clockBtn.disabled=false;
+    }
+  }
+
+  clockBtn.addEventListener('click',()=>clock?closeClock():openClock());
+  clockPop.addEventListener('click',()=>openClock(true));
+  task.addEventListener('input',()=>{if(clock)refresh()});
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pageshow',refresh);
+  window.addEventListener('pagehide',closeClock);
 
   draw();
   render();
